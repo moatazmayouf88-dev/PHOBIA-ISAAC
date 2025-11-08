@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NIMROD LE ROI - OFFICIAL BATTLE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --red:#ff2b2b;
+    --deep:#0b0b0d;
+    --glow: rgba(255,43,43,0.35);
+  }
+  html,body{height:100%;margin:0;padding:0;background:#000;font-family:'Tajawal',sans-serif;color:#fff;overflow:hidden}
+  .stage{
+    position:relative; width:100%; height:100vh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#050507 0%, #0b0b10 60%);
+  }
+
+  /* red clouds (animated) */
+  .clouds{
+    position:absolute; inset: -10% -10% -10% -10%; z-index:0; pointer-events:none; mix-blend-mode:screen;
+    background: radial-gradient(40% 30% at 10% 20%, rgba(255,40,40,0.12) 0%, transparent 30%),
+                radial-gradient(50% 40% at 80% 30%, rgba(255,10,10,0.14) 0%, transparent 35%),
+                radial-gradient(60% 50% at 50% 80%, rgba(255,20,20,0.08) 0%, transparent 40%);
+    animation: drift 18s linear infinite;
+    filter: blur(18px) saturate(120%);
+  }
+  @keyframes drift{
+    0%{transform:translateY(0) translateX(0) scale(1)}
+    50%{transform:translateY(-6%) translateX(4%) scale(1.02)}
+    100%{transform:translateY(0) translateX(0) scale(1)}
+  }
+
+  /* lightning */
+  .bolt{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+  }
+  .flash{
+    position:absolute; width:100%; height:100%; background:transparent; top:0; left:0;
+    mix-blend-mode:screen; opacity:0;
+  }
+  .flash.visible{ animation: flashAnim 0.18s ease-out; opacity:1; }
+  @keyframes flashAnim{ 0%{opacity:1} 100%{opacity:0} }
+
+  /* main card */
+  .card{
+    position:relative; z-index:2; max-width:980px; width:94%; padding:36px; border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    box-shadow: 0 6px 40px rgba(0,0,0,0.7), 0 0 120px rgba(255,10,10,0.03) inset;
+    backdrop-filter: blur(6px);
+    text-align:center; overflow:hidden;
+  }
+
+  /* العنوان الرئيسي */
+  .main-title{
+    font-family:'Orbitron', sans-serif; font-weight:700; font-size:32px; margin:6px 0 8px 0;
+    letter-spacing:2px; color:#fff; text-transform:uppercase;
+    text-shadow: 0 0 18px rgba(255,30,30,0.28), 0 8px 24px rgba(0,0,0,0.6);
+    animation: titleGlow 2.6s ease-in-out infinite;
+  }
+  .sub-title{
+    font-family:'Orbitron', sans-serif; font-weight:400; font-size:20px; margin:0 0 20px 0;
+    color:#ffd7d7; text-transform:uppercase;
+  }
+  @keyframes titleGlow{
+    0%{filter:drop-shadow(0 0 6px rgba(255,0,0,0.05))}
+    50%{filter:drop-shadow(0 0 28px rgba(255,40,40,0.18))}
+    100%{filter:drop-shadow(0 0 6px rgba(255,0,0,0.05))}
+  }
+
+  /* منطقة المتنافسين */
+  .competitors{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin: 20px 0;
+  }
+
+  .competitor{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .player-img{
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--red);
+    box-shadow: 0 0 20px rgba(255,43,43,0.4);
+    margin-bottom: 10px;
+    background: linear-gradient(45deg, #333, #555);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .player-name{
+    font-family:'Tajawal', sans-serif; 
+    font-weight:700; 
+    font-size:18px; 
+    color:#fff;
+    text-shadow: 0 0 10px rgba(255,30,30,0.3);
+  }
+
+  .vs-section{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 20px;
+  }
+
+  .vs{
+    font-family:'Orbitron';
+    font-weight:700; 
+    font-size:24px; 
+    color:var(--red); 
+    background:rgba(0,0,0,0.4); 
+    padding:8px 16px; 
+    border-radius:10px; 
+    box-shadow:0 6px 20px rgba(255,0,0,0.1) inset;
+    margin-bottom: 10px;
+  }
+
+  .date{
+    font-family:'Tajawal', sans-serif;
+    font-size:16px;
+    color:#ffd7d7;
+    background:rgba(0,0,0,0.3);
+    padding:6px 12px;
+    border-radius:8px;
+  }
+
+  /* countdown */
+  .countdown{ 
+    display:flex; 
+    gap:18px; 
+    justify-content:center; 
+    align-items:center; 
+    margin:20px 0; 
+    flex-wrap:wrap; 
+  }
+  .count-item{ 
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); 
+    padding:12px 18px; 
+    border-radius:10px; 
+    min-width:100px; 
+    box-shadow: 0 6px 24px rgba(0,0,0,0.6); 
+  }
+  .count-item .num{ 
+    font-family:'Orbitron'; 
+    font-size:36px; 
+    letter-spacing:1px; 
+    display:block; 
+    color:#fff; 
+    text-shadow: 0 0 18px rgba(255,80,80,0.12); 
+  }
+  .count-item .label{ 
+    font-size:13px; 
+    margin-top:4px; 
+    color:#ffdcdc; 
+  }
+
+  /* times list */
+  .times{ 
+    display:flex; 
+    flex-wrap:wrap; 
+    gap:10px; 
+    justify-content:center; 
+    margin-top:20px; 
+  }
+  .titem{ 
+    background:rgba(255,255,255,0.02); 
+    padding:8px 12px; 
+    border-radius:8px; 
+    font-size:14px; 
+    color:#ffecec; 
+    min-width:220px; 
+    box-shadow:0 8px 30px rgba(0,0,0,0.5); 
+  }
+
+  /* footer */
+  .footer{ 
+    margin-top:25px; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .social{
+    font-size:14px;
+    color:#d9d9d9;
+  }
+
+  .team{
+    font-family:'Orbitron';
+    font-size:16px;
+    color:#ffd700;
+    text-shadow: 0 0 10px rgba(255,215,0,0.3);
+  }
+
+  .copyright{
+    font-size:13px; 
+    color:#d9d9d9; 
+    opacity:0.85;
+  }
+
+  /* responsive */
+  @media (max-width:768px){
+    .competitors{
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .vs-section{
+      margin: 10px 0;
+    }
+    
+    .main-title{ font-size:26px }
+    .sub-title{ font-size:18px }
+    .count-item .num{ font-size:28px }
+    .titem{ min-width:160px; font-size:13px }
+    
+    .footer{
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  @media (max-width:480px){
+    .main-title{ font-size:22px }
+    .player-img{
+      width: 100px;
+      height: 100px;
+    }
+    .player-name{ font-size:16px }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="clouds" aria-hidden="true"></div>
+    <div class="bolt" aria-hidden="true"><div class="flash" id="flash1" style="background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.25));"></div></div>
+
+    <div class="card" role="main" aria-live="polite">
+      <div class="main-title">NIMROD LE ROI</div>
+      <div class="sub-title">OFFICIAL BATTLE</div>
+
+      <div class="competitors">
+        <div class="competitor">
+          <div class="player-img">PHOBIA<br>ISAAC</div>
+          <div class="player-name">PHOBIA ISAAC</div>
+        </div>
+        
+        <div class="vs-section">
+          <div class="vs">VS</div>
+          <div class="date">22/11/2025</div>
+        </div>
+        
+        <div class="competitor">
+          <div class="player-img">WALLIULLAH<br>SAHIBZADA</div>
+          <div class="player-name">WALLIULLAHSAHIBZADA</div>
+        </div>
+      </div>
+
+      <div class="countdown" id="countdown">
+        <div class="count-item"><span class="num" id="days">00</span><span class="label">يوم</span></div>
+        <div class="count-item"><span class="num" id="hours">00</span><span class="label">ساعة</span></div>
+        <div class="count-item"><span class="num" id="minutes">00</span><span class="label">دقيقة</span></div>
+        <div class="count-item"><span class="num" id="seconds">00</span><span class="label">ثانية</span></div>
+      </div>
+
+      <div class="times" aria-hidden="false">
+        <div class="titem">🇩🇿 الجزائر: 20:00 PM</div>
+        <div class="titem">🇦🇪 دبي/الإمارات: 23:00 PM</div>
+        <div class="titem">🇦🇫 أفغانستان: 00:00 AM (اليوم التالي)</div>
+        <div class="titem">🇪🇺 أوروبا (توقيت وسط أوروبا): 20:00 PM</div>
+        <div class="titem">🇲🇷 موريتانيا: 19:00 PM</div>
+        <div class="titem">🇹🇳 تونس: 20:00 PM</div>
+        <div class="titem">🇸🇦 السعودية: 22:00 PM</div>
+        <div class="titem">🇰🇼 الكويت: 22:00 PM</div>
+      </div>
+
+      <div class="footer">
+        <div class="social">d@phobiaisaac_chaima</div>
+        <div class="team">NIHO TEAM</div>
+        <div class="copyright">© 2025 Official Battle</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// --- Countdown setup (event: 22 Nov 2025 20:00 Algeria time UTC+1 => 19:00Z)
+const eventDate = new Date('2025-11-22T19:00:00Z').getTime();
+function updateCountdown(){
+  const now = Date.now();
+  const diff = eventDate - now;
+  if(diff <= 0){
+    document.getElementById('countdown').innerHTML = '<div style="font-size:20px;color:#ffdddd">انتهى الحدث</div>';
+    clearInterval(cntInterval);
+    return;
+  }
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+  const minutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+  const seconds = Math.floor((diff % (1000*60)) / 1000);
+  document.getElementById('days').innerText = String(days).padStart(2,'0');
+  document.getElementById('hours').innerText = String(hours).padStart(2,'0');
+  document.getElementById('minutes').innerText = String(minutes).padStart(2,'0');
+  document.getElementById('seconds').innerText = String(seconds).padStart(2,'0');
+}
+const cntInterval = setInterval(updateCountdown, 1000);
+updateCountdown();
+
+// --- Lightning effect (random flashes)
+function randomFlash(){
+  const flash = document.getElementById('flash1');
+  if(!flash) return;
+  if(Math.random() < 0.14){
+    flash.classList.add('visible');
+    setTimeout(()=>flash.classList.remove('visible'), 180);
+  }
+}
+setInterval(randomFlash, 800);
+</script>
+</body>
+</html>
